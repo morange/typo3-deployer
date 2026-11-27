@@ -142,12 +142,19 @@ after('deploy:symlink', function () {
 
 // Cleanup on failure
 after('deploy:failed', function () {
-	if (test('[ -f {{release_path}}/vendor/bin/typo3 ]')) {
-		try {
-			invoke('typo3:backend_unlock');
-		} catch (\Exception $e) {
-			// Ignore errors during cleanup
+	try {
+		// release_path resolves by checking for the 'release' symlink, which only
+		// exists once deploy:release has run - a failure before that (e.g.
+		// git-drift:check aborting) makes this throw instead of returning false.
+		if (test('[ -f {{release_path}}/vendor/bin/typo3 ]')) {
+			try {
+				invoke('typo3:backend_unlock');
+			} catch (\Exception $e) {
+				// Ignore errors during cleanup
+			}
 		}
+	} catch (\Throwable $e) {
+		// Nothing to unlock - the release was never created.
 	}
 	invoke('deploy:unlock');
 });
