@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026-11-27
+
+- [BUGFIX] `src/flow.php`: `after('deploy:failed', ...)` crashte mit einer sekundären, uncaught `release_path`-Exception, wenn der Deploy bereits **vor** `deploy:release` fehlschlug (z. B. durch `git-drift:check`, das bei Server-Drift bewusst abbricht) — der `release`-Symlink existiert dann noch nicht, und Deployer-Core wirft beim Auflösen von `{{release_path}}`. Das verdeckte im GitHub-Actions-Log die eigentliche Fehlermeldung (hier: der Drift-Report) und ließ `invoke('deploy:unlock')` ungelaufen. Jetzt per try/catch abgefangen; `deploy:unlock` läuft garantiert in jedem `deploy:failed`-Fall. Aufgetreten in K00101 DVL-Sachsen (Change `sync-sachsenblueht-form-drift`, 27.11.2026)
+
 ## 2026-11-17
 
 - c0173b9 [BUGFIX] `src/tasks/composer.php`: Der "Special check" für Alfahosting (`composer --version`) in `composer:detect_path` läuft jetzt in try/catch — auf Hostern, bei denen `composer` nur ein interaktiver Bash-Alias ist (beobachtet auf 1blu), konnte schon der Start der nicht-interaktiven SSH-Login-Shell crashen (`bwrap: Can't find source path /run/user/<uid>/crontabs`) und riss dadurch den kompletten Deploy vor `deploy:symlink` ab, statt sauber auf die bestehende `{{php}} composer.phar`-Fallback-Kette zurückzufallen. Betrifft potenziell jeden Host, auf dem `composer` kein echtes PATH-Binary ist.
