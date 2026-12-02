@@ -13,11 +13,11 @@ namespace Deployer;
 // Strategie: Die normale public/.htaccess (SiteKit/TYPO3-Standard) wird via
 // rsync ausgeliefert und auf PRODUCTION unverändert gelassen.
 //
-// Auf STAGE (deploy_path enthält relaunch./stage./staging./beta.) wird der
-// HTTP-Basic-Auth-Block aus public/.htaccess.stage-auth OBEN an die .htaccess
-// angehängt (Prepend), damit die Stage-Seite nicht öffentlich/indexierbar ist.
-// So muss nicht die
-// komplette .htaccess dupliziert werden — nur das kleine Auth-Snippet.
+// Auf STAGE (typo3_context enthält "Staging", siehe .hosts.yml je Host) wird
+// der HTTP-Basic-Auth-Block aus public/.htaccess.stage-auth OBEN an die
+// .htaccess angehängt (Prepend), damit die Stage-Seite nicht öffentlich/
+// indexierbar ist. So muss nicht die komplette .htaccess dupliziert werden —
+// nur das kleine Auth-Snippet.
 //
 // Die Passwortdatei liegt unter {{deploy_path}}/.htpasswd (außerhalb der
 // releases/, bleibt also über Deployments hinweg erhalten). Der Platzhalter
@@ -28,15 +28,13 @@ desc('Add HTTP Basic Auth to .htaccess on stage environments');
 task('deploy:htaccess', function () {
 	$deployPath = get('deploy_path');
 
-	// Stage-Umgebung = deploy_path enthält eine dieser Subdomain-Kennungen.
-	$stageMarkers = ['relaunch.', 'stage.', 'staging.', 'beta.'];
-	$isStage = false;
-	foreach ($stageMarkers as $marker) {
-		if (strpos($deployPath, $marker) !== false) {
-			$isStage = true;
-			break;
-		}
-	}
+	// Stage-Umgebung = typo3_context dieses Hosts ist "Production/Staging"
+	// (siehe .hosts.yml). Früher wurde dafür deploy_path nach Domain-
+	// Fragmenten durchsucht (relaunch./stage./staging./beta.) - brach, sobald
+	// ein Hoster einen deploy_path ohne Domainbezug vergibt (z. B. Mittwalds
+	// projektgebundene Pfade wie /home/p-xxxxx/html/custom-php-p-xxxxx-yyyyy),
+	// die Basic-Auth wurde dann fälschlich übersprungen.
+	$isStage = strpos((string) get('typo3_context'), 'Staging') !== false;
 
 	if (!$isStage) {
 		writeln('<comment>🔧 PRODUCTION environment – .htaccess bleibt unverändert (keine Basic-Auth)</comment>');

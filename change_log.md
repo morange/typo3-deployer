@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026-12-02
+
+- [BUGFIX] `src/tasks/htaccess.php`: `deploy:htaccess` erkannte eine Stage-Umgebung bisher per `deploy_path`-Substring-Suche (`relaunch.`/`stage.`/`staging.`/`beta.`) — brach auf Hostern, deren `deploy_path` keinen Domainbezug hat (z. B. Mittwalds projektgebundene Pfade wie `/home/p-xxxxx/html/custom-php-p-xxxxx-yyyyy`): die Erkennung schlug fehl, der Basic-Auth-Block wurde fälschlich übersprungen, Stage blieb unprotected. Jetzt per `typo3_context` (je Host bereits korrekt in `.hosts.yml` gesetzt, z. B. `Production/Staging`) erkannt — hosterunabhängig. Aufgetreten in K00101 DVL-Sachsen nach dem Umzug der Stage-Umgebung auf Mittwald.
+
 ## 2026-11-27
 
 - [BUGFIX] `src/flow.php`: `after('deploy:failed', ...)` crashte mit einer sekundären, uncaught `release_path`-Exception, wenn der Deploy bereits **vor** `deploy:release` fehlschlug (z. B. durch `git-drift:check`, das bei Server-Drift bewusst abbricht) — der `release`-Symlink existiert dann noch nicht, und Deployer-Core wirft beim Auflösen von `{{release_path}}`. Das verdeckte im GitHub-Actions-Log die eigentliche Fehlermeldung (hier: der Drift-Report) und ließ `invoke('deploy:unlock')` ungelaufen. Jetzt per try/catch abgefangen; `deploy:unlock` läuft garantiert in jedem `deploy:failed`-Fall. Aufgetreten in K00101 DVL-Sachsen (Change `sync-sachsenblueht-form-drift`, 27.11.2026)
