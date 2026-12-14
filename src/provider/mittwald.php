@@ -26,5 +26,6 @@ set('ssh_multiplexing', false);
 // Override per host in .hosts.yml via `php:` if a project needs a different version.
 set('php', 'php');
 
-// Mittwald imposes no hard per-account inode limit like IONOS, so the
-// file-count guard just reports. Projects may still set MAX_FILES in shared/.env.
+// Mittwald imposes no hard per-account inode limit like IONOS, so
+// deploy:check_file_count's guard doesn't apply here.
+set('file_count_check_enabled', false);

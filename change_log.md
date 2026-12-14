@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026-12-14
+
+- [BUGFIX] `src/provider/mittwald.php`: Kommentar behauptete "the file-count guard just reports", `file_count_check_enabled` wurde aber nie auf `false` gesetzt (anders als `1blu.php`) — der globale Default (`config.php`) bleibt `true`, `deploy:check_file_count` wirft dadurch bei Überschreitung des IONOS-Default-Limits (262.144 Dateien) eine harte Exception und bricht den Deploy ab, obwohl Mittwald kein solches Limit hat. Jetzt analog zu `1blu.php` explizit deaktiviert. Aufgetreten in K00129 Muldenland (Production-Deploy brach an diesem Check ab).
+
 ## 2026-12-02
 
 - [BUGFIX] `src/tasks/htaccess.php`: `deploy:htaccess` erkannte eine Stage-Umgebung bisher per `deploy_path`-Substring-Suche (`relaunch.`/`stage.`/`staging.`/`beta.`) — brach auf Hostern, deren `deploy_path` keinen Domainbezug hat (z. B. Mittwalds projektgebundene Pfade wie `/home/p-xxxxx/html/custom-php-p-xxxxx-yyyyy`): die Erkennung schlug fehl, der Basic-Auth-Block wurde fälschlich übersprungen, Stage blieb unprotected. Jetzt per `typo3_context` (je Host bereits korrekt in `.hosts.yml` gesetzt, z. B. `Production/Staging`) erkannt — hosterunabhängig. Aufgetreten in K00101 DVL-Sachsen nach dem Umzug der Stage-Umgebung auf Mittwald.
