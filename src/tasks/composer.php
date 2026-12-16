@@ -16,8 +16,20 @@ task('composer:ensure', function () {
 
 	writeln("<comment>🔍 Checking composer.phar in shared directory...</comment>");
 
-	// Prüfe ob Datei existiert und nicht leer ist
-	$checkResult = run("if [ -f $sharedComposer ] && [ -s $sharedComposer ]; then echo 'EXISTS'; else echo 'MISSING'; fi");
+	// Prüfe ob Datei existiert und nicht leer ist.
+	//
+	// In try/catch: dasselbe 1blu-Symptom wie in composer:detect_path weiter unten
+	// (siehe Kommentar dort) - der Login-Shell-Start dieser SSH-Session kann crashen
+	// (z.B. "bwrap: Can't find source path /run/user/<uid>/crontabs"), wenn parallel
+	// ein zweiter Deploy denselben Account ein-/ausloggt (Stage und Production teilen
+	// sich bei manchen Hostern einen Account). Ein einmaliger Retry reicht i.d.R., weil
+	// die Race transient ist.
+	try {
+		$checkResult = run("if [ -f $sharedComposer ] && [ -s $sharedComposer ]; then echo 'EXISTS'; else echo 'MISSING'; fi");
+	} catch (\Exception $e) {
+		writeln("<comment>  ⚠ Check crashed (" . $e->getMessage() . ") - retrying once...</comment>");
+		$checkResult = run("if [ -f $sharedComposer ] && [ -s $sharedComposer ]; then echo 'EXISTS'; else echo 'MISSING'; fi");
+	}
 
 	if (trim($checkResult) === 'MISSING') {
 		writeln("<comment>📥 composer.phar missing or empty, downloading...</comment>");
