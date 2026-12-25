@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026-12-25 (2)
+
+- [BUGFIX] `server-bin/server-backup-sbom.sh`, `server-backup-files.sh`: Dateinamen enthielten `PROJECT_NAME` unsanitisiert — ein Wert wie `DVL-Sachsen | LIVE` (Leerzeichen, `|`) landete 1:1 im Dateinamen. `server-backup.sh` sanitisiert bereits per `PROJECT_NAME_SAFE=$(echo "$PROJECT_NAME" | tr -c 'A-Za-z0-9._-' '_')` — beide anderen Skripte jetzt auf denselben Mechanismus angeglichen.
+
 ## 2026-12-25
 
 - [BUGFIX] `server-bin/server-backup.sh`, `server-backup-files.sh`, `server-backup-sbom.sh`: TYPO3-Versionserkennung nutzte `sed -E`, das auf dem Mittwald-Server nicht unterstützt wird (ältere GNU-sed-Variante, kennt nur `-r`) — in Kombination mit `set -e` brach dadurch das komplette Script ab, bevor überhaupt ein Backup/SBOM geschrieben wurde. Betraf vermutlich DB-Backup, Datei-Backup und SBOM-Erzeugung gleichermaßen, seit dem Mittwald-Umzug unbemerkt. `-E` → `-r` in allen drei Skripten (Original-GNU-sed-Flag, überall vorhanden, wo auch `-E` vorkommt). Aufgetreten in K00101 DVL-Sachsen

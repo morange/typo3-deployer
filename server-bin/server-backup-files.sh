@@ -274,7 +274,8 @@ esac
 # ============================================================================
 
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
-BACKUP_FILE="${TIMESTAMP}_${PROJECT_NAME}_TYPO3-${TYPO3_VERSION}_Files_${BACKUP_MODE}.tar.bz2"
+PROJECT_NAME_SAFE=$(echo "$PROJECT_NAME" | tr -c 'A-Za-z0-9._-' '_')
+BACKUP_FILE="${TIMESTAMP}_${PROJECT_NAME_SAFE}_TYPO3-${TYPO3_VERSION}_Files_${BACKUP_MODE}.tar.bz2"
 BACKUP_PATH="${BACKUP_DIR}/${BACKUP_FILE}"
 
 # tar Excludes basierend auf Modus
