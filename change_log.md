@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026-12-23
+
+- [BUGFIX] `src/tasks/config.php`: `deploy:sync_shared_config` scheiterte mit `cp: ... Permission denied` an jedem Deploy, sobald `shared/config/system/settings.php` manuell auf `0444` (read-only, auch für den Owner) gehärtet wurde — `cp` kann eine bestehende Datei nicht überschreiben, wenn der Owner selbst kein Schreibrecht hat, unabhängig von Verzeichnisrechten. Jetzt vor dem `cp` `chmod u+w` auf die Zieldatei (falls vorhanden), danach `chmod 0444` zum erneuten Härten — Schutz vor Laufzeit-Schreibzugriffen (z. B. über das Install Tool) bleibt zwischen Deploys bestehen, der automatische Sync funktioniert trotzdem. Aufgetreten in K00101 DVL-Sachsen (Mittwald-Production, `settings.php` am 21.12.2026 beim Go-Live gehärtet)
+
 ## 2026-12-14
 
 - [BUGFIX] `src/provider/mittwald.php`: Kommentar behauptete "the file-count guard just reports", `file_count_check_enabled` wurde aber nie auf `false` gesetzt (anders als `1blu.php`) — der globale Default (`config.php`) bleibt `true`, `deploy:check_file_count` wirft dadurch bei Überschreitung des IONOS-Default-Limits (262.144 Dateien) eine harte Exception und bricht den Deploy ab, obwohl Mittwald kein solches Limit hat. Jetzt analog zu `1blu.php` explizit deaktiviert. Aufgetreten in K00129 Muldenland (Production-Deploy brach an diesem Check ab).
