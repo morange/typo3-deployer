@@ -1,5 +1,10 @@
 # Change Log
 
+## 2026-12-25
+
+- [BUGFIX] `server-bin/server-backup.sh`, `server-backup-files.sh`, `server-backup-sbom.sh`: TYPO3-Versionserkennung nutzte `sed -E`, das auf dem Mittwald-Server nicht unterstützt wird (ältere GNU-sed-Variante, kennt nur `-r`) — in Kombination mit `set -e` brach dadurch das komplette Script ab, bevor überhaupt ein Backup/SBOM geschrieben wurde. Betraf vermutlich DB-Backup, Datei-Backup und SBOM-Erzeugung gleichermaßen, seit dem Mittwald-Umzug unbemerkt. `-E` → `-r` in allen drei Skripten (Original-GNU-sed-Flag, überall vorhanden, wo auch `-E` vorkommt). Aufgetreten in K00101 DVL-Sachsen
+- [FEATURE] `src/tasks/sbom.php`: `deploy:generate_sbom` liest `PROJECT_NAME` jetzt aus der bereits verlinkten `release_path/.env` und reicht es per `-n` an `server-backup-sbom.sh` durch, statt auf den hartcodierten Platzhalter `TYPO3-v14` zurückzufallen (führte zu doppelten `TYPO3-v14_TYPO3-v14`-Dateinamen). Bewusst nicht über eine zusätzliche `bin/.env`-Datei gelöst — die liegt eine Ebene über `deploy_path` und kann bei mehreren Umgebungen desselben Kundenaccounts nicht sicher einen einzelnen Projektnamen halten, während `release_path/.env` zu diesem Zeitpunkt im Flow (nach `deploy:shared`) bereits korrekt pro Umgebung verlinkt ist
+
 ## 2026-12-23
 
 - [BUGFIX] `src/tasks/config.php`: `deploy:sync_shared_config` scheiterte mit `cp: ... Permission denied` an jedem Deploy, sobald `shared/config/system/settings.php` manuell auf `0444` (read-only, auch für den Owner) gehärtet wurde — `cp` kann eine bestehende Datei nicht überschreiben, wenn der Owner selbst kein Schreibrecht hat, unabhängig von Verzeichnisrechten. Jetzt vor dem `cp` `chmod u+w` auf die Zieldatei (falls vorhanden), danach `chmod 0444` zum erneuten Härten — Schutz vor Laufzeit-Schreibzugriffen (z. B. über das Install Tool) bleibt zwischen Deploys bestehen, der automatische Sync funktioniert trotzdem. Aufgetreten in K00101 DVL-Sachsen (Mittwald-Production, `settings.php` am 21.12.2026 beim Go-Live gehärtet)

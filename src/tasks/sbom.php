@@ -118,10 +118,19 @@ task('deploy:generate_sbom', function () {
 
     writeln('<comment>🧾 Generating SBOM for this release...</comment>');
 
+    // Prefer PROJECT_NAME from the app's own .env (already linked into the
+    // release by deploy:shared, which runs before this task - see flow.php)
+    // over the script's hardcoded placeholder default. This also sidesteps
+    // bin/.env, which lives one level above deploy_path and may be shared
+    // across several environments of the same customer account, so it can't
+    // safely hold a single per-environment project name.
+    $projectName = trim(run("grep -m1 '^PROJECT_NAME=' $releasePath/.env 2>/dev/null | cut -d= -f2- | tr -d '\"' || true"));
+    $nameFlag = $projectName !== '' ? ' -n ' . escapeshellarg($projectName) : '';
+
     try {
         // -r pins it to THIS release (not the still-live "current" symlink),
         // so the SBOM reflects exactly what is about to go live.
-        run("$script -r $releasePath -o $sbomPath");
+        run("$script -r $releasePath -o $sbomPath$nameFlag");
         writeln("<info>   ✓ SBOM generated in $sbomPath</info>");
     } catch (\Throwable $exception) {
         writeln('<comment>⚠ SBOM generation failed (non-fatal): ' . $exception->getMessage() . '</comment>');

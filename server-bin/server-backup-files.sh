@@ -156,7 +156,7 @@ if [ -f "$COMPOSER_LOCK" ]; then
     DETECTED_VERSION=$(grep -A2 '"name": "typo3/cms-core"' "$COMPOSER_LOCK" 2>/dev/null \
         | grep '"version"' \
         | head -1 \
-        | sed -E 's/.*"version": *"v?([0-9]+)\..*/\1/')
+        | sed -r 's/.*"version": *"v?([0-9]+)\..*/\1/')
     [ -n "$DETECTED_VERSION" ] && TYPO3_VERSION="v${DETECTED_VERSION}"
 fi
 
