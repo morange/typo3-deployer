@@ -103,6 +103,11 @@ set('writable_use_sudo', false);
 // has this limit - provider profiles disable it where it doesn't apply.
 set('file_count_check_enabled', true);
 
+// `find | wc -l` over a whole customer account walks every file over SSH, which
+// can exceed Deployer's default_timeout (300s) once an account holds a few
+// hundred thousand files. Override per host/provider if it still times out.
+set('file_count_check_timeout', 900);
+
 // --- Stage Basic-Auth marker (see tasks/htaccess.php) -----------------------
 // The idempotency check greps the project's public/.htaccess.stage-auth snippet
 // for this marker. The snippet must contain the same string. Override per

@@ -106,7 +106,7 @@ task('deploy:check_file_count', function () {
 	// Zähle ALLE Dateien im kompletten Kunden-Account
 	writeln('<comment>  → Counting ALL files in customer account...</comment>');
 	writeln('<comment>     (This includes ALL projects: beta, live, and others)</comment>');
-	$totalCurrentFiles = run("find $customerPath -type f 2>/dev/null | wc -l || echo '0'");
+	$totalCurrentFiles = run("find $customerPath -type f 2>/dev/null | wc -l || echo '0'", timeout: get('file_count_check_timeout'));
 	$totalCurrentFiles = (int)trim($totalCurrentFiles);
 	writeln("<comment>     Current total: " . number_format($totalCurrentFiles, 0, ',', '.') . "</comment>");
 
